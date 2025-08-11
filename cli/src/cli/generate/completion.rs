@@ -6,7 +6,7 @@ use usage::Spec;
 #[derive(Args)]
 #[clap(visible_alias = "c", aliases = ["complete", "completions"])]
 pub struct Completion {
-    #[clap(value_parser = ["bash", "fish", "zsh"])]
+    #[clap(value_parser = ["bash", "fish", "zsh", "pwsh"])]
     shell: String,
 
     /// The CLI which we're generates completions for

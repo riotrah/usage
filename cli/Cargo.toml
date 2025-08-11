@@ -28,7 +28,6 @@ path = "src/lib.rs"
 clap = { version = "4", features = ["derive", "string", "env"] }
 clap_usage = { workspace = true }
 env_logger = "0.11"
-exec = "0.3"
 indexmap = "2"
 itertools = "0.14"
 kdl = "6"

@@ -2,6 +2,7 @@ use crate::Spec;
 
 mod bash;
 mod fish;
+mod pwsh;
 mod zsh;
 
 pub struct CompleteOptions {
@@ -20,6 +21,7 @@ pub fn complete(options: &CompleteOptions) -> String {
         "bash" => bash::complete_bash(options),
         "fish" => fish::complete_fish(options),
         "zsh" => zsh::complete_zsh(options),
+        "pwsh" => pwsh::complete_pwsh(options),
         _ => unimplemented!("unsupported shell: {}", options.shell),
     }
 }

@@ -1,5 +1,9 @@
 use std::fs;
+#[cfg(unix)]
 use std::os::unix::prelude::*;
+
+#[cfg(windows)]
+use std::os::windows::prelude::*;
 use std::path::{Path, PathBuf};
 
 use miette::IntoDiagnostic;
