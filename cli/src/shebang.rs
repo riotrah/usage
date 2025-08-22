@@ -1,12 +1,19 @@
 use std::fs;
+#[cfg(unix)]
 use std::os::unix::prelude::*;
+#[cfg(windows)]
+use std::os::windows::prelude::*;
 use std::path::{Path, PathBuf};
+use std::process::Command;
 
 use miette::IntoDiagnostic;
 
 use usage::Spec;
 
 use crate::{env, hash};
+
+#[cfg(unix)]
+extern crate exec;
 
 pub fn execute(script: &Path, args: &[String]) -> miette::Result<()> {
     let (_schema, body) = Spec::parse_file(script)?;
@@ -32,9 +39,23 @@ pub fn execute(script: &Path, args: &[String]) -> miette::Result<()> {
     //     )
     // }
     let output_path = create_script(script, &body)?;
-    let mut cmd = exec::Command::new(output_path);
-    let err = cmd.args(&args[1..]).exec();
-    Err(err).into_diagnostic()?
+    
+    #[cfg(unix)]
+    {
+        let mut cmd = exec::Command::new(output_path);
+        let err = cmd.args(&args[1..]).exec();
+        Err(err).into_diagnostic()?
+    }
+    
+    #[cfg(windows)]
+    {
+        // Windows support for scripts is limited
+        // This is a minimal implementation to allow building on Windows
+        eprintln!("Warning: Windows script execution is not fully supported yet.");
+        std::process::exit(1);
+    }
+    
+    Ok()
 }
 
 // fn get_schema(script: &Path) -> Result<String> {
@@ -65,10 +86,13 @@ fn create_script(script: &Path, body: &str) -> miette::Result<PathBuf> {
     if !output_path.exists() {
         fs::create_dir_all(&*env::CACHE_DIR).into_diagnostic()?;
         fs::write(&output_path, body).into_diagnostic()?;
-        // make executable
-        let mut perms = fs::metadata(&output_path).into_diagnostic()?.permissions();
-        perms.set_mode(0o755);
-        fs::set_permissions(&output_path, perms).into_diagnostic()?;
+            // make executable - Unix only
+        #[cfg(unix)]
+        {
+            let mut perms = fs::metadata(&output_path).into_diagnostic()?.permissions();
+            perms.set_mode(0o755);
+            fs::set_permissions(&output_path, perms).into_diagnostic()?;
+        }
     }
     Ok(output_path)
 }
