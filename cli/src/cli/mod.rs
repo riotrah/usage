@@ -32,6 +32,8 @@ enum Command {
     Fish(shell::Shell),
     #[clap(about = "use zsh to execute the script")]
     Zsh(shell::Shell),
+    #[clap(about = "use PowerShell to execute the script")]
+    Pwsh(shell::Shell),
 }
 
 impl Cli {
@@ -44,6 +46,7 @@ impl Cli {
             Command::Bash(mut cmd) => cmd.run("bash"),
             Command::Fish(mut cmd) => cmd.run("fish"),
             Command::Zsh(mut cmd) => cmd.run("zsh"),
+            Command::Pwsh(mut cmd) => cmd.run("pwsh"),
             Command::Generate(cmd) => cmd.run(),
             Command::Exec(mut cmd) => cmd.run(),
             Command::CompleteWord(cmd) => cmd.run(),

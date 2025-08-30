@@ -4,7 +4,6 @@ use std::os::unix::prelude::*;
 #[cfg(windows)]
 use std::os::windows::prelude::*;
 use std::path::{Path, PathBuf};
-use std::process::Command;
 
 use miette::IntoDiagnostic;
 
@@ -44,7 +43,7 @@ pub fn execute(script: &Path, args: &[String]) -> miette::Result<()> {
     {
         let mut cmd = exec::Command::new(output_path);
         let err = cmd.args(&args[1..]).exec();
-        Err(err).into_diagnostic()?
+        return Err(err).into_diagnostic();
     }
     
     #[cfg(windows)]
@@ -54,8 +53,6 @@ pub fn execute(script: &Path, args: &[String]) -> miette::Result<()> {
         eprintln!("Warning: Windows script execution is not fully supported yet.");
         std::process::exit(1);
     }
-    
-    Ok()
 }
 
 // fn get_schema(script: &Path) -> Result<String> {
